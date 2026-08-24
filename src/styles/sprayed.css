@@ -336,19 +336,47 @@ canvas {
 
 .nav .lk {
   display: flex;
-  gap: 20px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
   margin-left: auto;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
+
 .nav .lk a {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  flex-shrink: 0;
+
   font-family: "IBM Plex Mono", monospace;
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--dim);
+  text-decoration: none;
   transition: color 0.2s;
 }
+
 .nav .lk a:hover {
   color: var(--ink);
+}
+
+/* Book a trial */
+.nav .lk #contact {
+  border: 1px solid #f53086;
+  /* background: #fce4ec; */
+  color: #f53086;
+  padding: 8px 16px;
+  border-radius: 20px;
+  transition: all 0.25s ease;
+}
+
+.nav .lk #contact:hover {
+  background: #fde5ed;
+  border-color: #f53086;
+  color: #f84894;
 }
 .nav .rt {
   display: flex;
