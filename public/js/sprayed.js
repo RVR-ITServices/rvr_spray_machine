@@ -1963,130 +1963,525 @@ resize();
 
 
 //feature-section
-function initFeatureCarousel() {
-    const root = document.querySelector('[data-feature-carousel]');
-    if (!(root instanceof HTMLElement) || root.dataset.ready === 'true') return;
-    root.dataset.ready = 'true';
+// ============================================================
+// RVR FEATURE CAROUSEL
+// Smooth physical horizontal slide animation.
+// - Desktop/tablet: two cards visible.
+// - Mobile: one card visible.
+// - Infinite circular next/previous.
+// - AUTO SLIDE: every 2 seconds.
+// - Keyboard arrows.
+// - Touch/pointer swipe.
+// - Navigation locks while animation is running.
+// ============================================================
 
-    const shell = root.querySelector('.feature-shell');
-    const viewport = root.querySelector('[data-feature-viewport]');
-    const track = root.querySelector('[data-feature-track]');
-    const cards = Array.from(root.querySelectorAll('[data-feature-card]'));
-    const prev = root.querySelector('[data-feature-prev]');
-    const next = root.querySelector('[data-feature-next]');
-    const currentLabel = root.querySelector('[data-feature-current]');
-    const dots = Array.from(root.querySelectorAll('[data-feature-dot]'));
+(function () {
+  "use strict";
 
-    if (!(shell instanceof HTMLElement) || !(viewport instanceof HTMLElement) || !(track instanceof HTMLElement)) return;
-    if (!(prev instanceof HTMLButtonElement) || !(next instanceof HTMLButtonElement) || !(currentLabel instanceof HTMLElement)) return;
+  function initFeatureCarousel() {
+    const roots = document.querySelectorAll("[data-feature-carousel]");
 
-    const realCount = 7;
-    let position = 1;
-    let locked = false;
-    let step = 0;
-    let settleTimer = 0;
+    roots.forEach((root) => {
+      if (!(root instanceof HTMLElement) || root.dataset.ready === "true") return;
 
-    function logicalIndex(pos) {
-      return ((pos - 1) % realCount + realCount) % realCount;
-    }
+      const shell = root.querySelector("[data-feature-shell]");
+      const viewport = root.querySelector("[data-feature-viewport]");
+      const track = root.querySelector("[data-feature-track]");
+      const cards = Array.from(root.querySelectorAll("[data-feature-card]"));
+      const prev = root.querySelector("[data-feature-prev]");
+      const next = root.querySelector("[data-feature-next]");
+      const currentLabel = root.querySelector("[data-feature-current]");
+      const dots = Array.from(root.querySelectorAll("[data-feature-dot]"));
 
-    function measure() {
-      const card = cards[0];
-      if (!(card instanceof HTMLElement)) return;
-      const styles = getComputedStyle(track);
-      const gap = parseFloat(styles.columnGap || styles.gap || '0') || 0;
-      step = card.getBoundingClientRect().width + gap;
-      setPosition(position, false);
-    }
+      if (
+        !(shell instanceof HTMLElement) ||
+        !(viewport instanceof HTMLElement) ||
+        !(track instanceof HTMLElement) ||
+        !(prev instanceof HTMLButtonElement) ||
+        !(next instanceof HTMLButtonElement) ||
+        !(currentLabel instanceof HTMLElement) ||
+        cards.length < 4 ||
+        dots.length < 2
+      ) {
+        return;
+      }
 
-    function setActiveClasses(pos) {
-      cards.forEach((card, index) => {
-        card.classList.toggle('is-primary', index === pos);
-        card.classList.toggle('is-secondary', index === pos + 1 && innerWidth > 760);
-        const visible = innerWidth <= 760 ? index === pos : (index === pos || index === pos + 1);
-        card.setAttribute('aria-hidden', visible ? 'false' : 'true');
+      root.dataset.ready = "true";
+
+      const realCount = dots.length;
+      const transitionMs = 820;
+      const autoSlideMs = 2000;
+
+      let position = 1;
+      let locked = false;
+      let step = 0;
+      let settleTimer = 0;
+      let resizeTimer = 0;
+      let autoTimer = 0;
+
+      let pointerDown = false;
+      let pointerStartX = 0;
+      let pointerStartY = 0;
+
+      function logicalIndex(pos) {
+        return ((pos - 1) % realCount + realCount) % realCount;
+      }
+
+      function isMobile() {
+        return window.matchMedia("(max-width: 760px)").matches;
+      }
+
+      function visibleCount() {
+        return isMobile() ? 1 : 2;
+      }
+
+      function measure() {
+        const card = cards[0];
+        if (!(card instanceof HTMLElement)) return;
+
+        const styles = getComputedStyle(track);
+        const gap = parseFloat(styles.columnGap || styles.gap || "0") || 0;
+
+        step = card.getBoundingClientRect().width + gap;
+        setPosition(position, false);
+      }
+
+      function setActiveClasses(pos) {
+        const count = visibleCount();
+
+        cards.forEach((card, index) => {
+          const primary = index === pos;
+          const secondary = count === 2 && index === pos + 1;
+          const visible = primary || secondary;
+
+          card.classList.toggle("is-primary", primary);
+          card.classList.toggle("is-secondary", secondary);
+          card.setAttribute("aria-hidden", visible ? "false" : "true");
+        });
+
+        const active = logicalIndex(pos);
+        currentLabel.textContent = String(active + 1).padStart(2, "0");
+
+        dots.forEach((dot, index) => {
+          dot.classList.toggle("is-active", index === active);
+        });
+      }
+
+      function setPosition(pos, animate) {
+        if (!step) return;
+
+        track.classList.toggle("no-transition", !animate);
+        track.style.transform = `translate3d(${-pos * step}px, 0, 0)`;
+
+        if (!animate) {
+          track.getBoundingClientRect();
+          track.classList.remove("no-transition");
+        }
+      }
+
+      function lock(value) {
+        locked = value;
+        prev.disabled = value;
+        next.disabled = value;
+        shell.classList.toggle("is-moving", value);
+      }
+
+      function settle() {
+        if (position === realCount + 1) {
+          position = 1;
+          setActiveClasses(position);
+          setPosition(position, false);
+        } else if (position === 0) {
+          position = realCount;
+          setActiveClasses(position);
+          setPosition(position, false);
+        }
+
+        lock(false);
+      }
+
+      function move(direction) {
+        if (locked || !step) return;
+
+        lock(true);
+        position += direction;
+        setActiveClasses(position);
+
+        requestAnimationFrame(() => {
+          setPosition(position, true);
+        });
+
+        window.clearTimeout(settleTimer);
+        settleTimer = window.setTimeout(settle, transitionMs + 100);
+      }
+
+      // ---------------- AUTO SLIDE ----------------
+      function stopAutoSlide() {
+        if (autoTimer) {
+          window.clearInterval(autoTimer);
+          autoTimer = 0;
+        }
+      }
+
+      function startAutoSlide() {
+        stopAutoSlide();
+
+        autoTimer = window.setInterval(() => {
+          if (!locked && !document.hidden) {
+            move(1);
+          }
+        }, autoSlideMs);
+      }
+
+      function restartAutoSlide() {
+        startAutoSlide();
+      }
+
+      next.addEventListener("click", () => {
+        move(1);
+        restartAutoSlide();
       });
 
-      const active = logicalIndex(pos);
-      currentLabel.textContent = String(active + 1).padStart(2, '0');
-      dots.forEach((dot, index) => dot.classList.toggle('is-active', index === active));
-    }
-
-    function setPosition(pos, animate) {
-      if (!step) return;
-      track.classList.toggle('no-transition', !animate);
-      track.style.transform = `translate3d(${-pos * step}px, 0, 0)`;
-      if (!animate) {
-        track.getBoundingClientRect();
-        track.classList.remove('no-transition');
-      }
-    }
-
-    function lock(value) {
-      locked = value;
-      prev.disabled = value;
-      next.disabled = value;
-      shell.classList.toggle('is-moving', value);
-    }
-
-    function settle(direction) {
-      if (direction > 0 && position === 8) {
-        position = 1;
-        setActiveClasses(position);
-        setPosition(position, false);
-      } else if (direction < 0 && position === 0) {
-        position = 7;
-        setActiveClasses(position);
-        setPosition(position, false);
-      }
-      lock(false);
-    }
-
-    function move(direction) {
-      if (locked) return;
-      lock(true);
-      position += direction;
-      setActiveClasses(position);
-      setPosition(position, true);
-
-      window.clearTimeout(settleTimer);
-      settleTimer = window.setTimeout(() => settle(direction), 720);
-    }
-
-    track.addEventListener('transitionend', (event) => {
-      if (event.target !== track || event.propertyName !== 'transform' || !locked) return;
-      window.clearTimeout(settleTimer);
-      settle(position === 8 ? 1 : position === 0 ? -1 : 0);
-    });
-
-    next.addEventListener('click', () => move(1));
-    prev.addEventListener('click', () => move(-1));
-
-    root.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        move(1);
-      } else if (event.key === 'ArrowLeft') {
-        event.preventDefault();
+      prev.addEventListener("click", () => {
         move(-1);
-      }
-    });
+        restartAutoSlide();
+      });
 
-    let resizeTimer = 0;
-    window.addEventListener('resize', () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => {
-        setActiveClasses(position);
+      track.addEventListener("transitionend", (event) => {
+        if (
+          event.target !== track ||
+          event.propertyName !== "transform" ||
+          !locked
+        ) {
+          return;
+        }
+
+        window.clearTimeout(settleTimer);
+        settle();
+      });
+
+      root.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          move(1);
+          restartAutoSlide();
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          move(-1);
+          restartAutoSlide();
+        }
+      });
+
+      viewport.addEventListener("pointerdown", (event) => {
+        if (locked) return;
+
+        pointerDown = true;
+        pointerStartX = event.clientX;
+        pointerStartY = event.clientY;
+        stopAutoSlide();
+
+        if (viewport.setPointerCapture) {
+          try {
+            viewport.setPointerCapture(event.pointerId);
+          } catch (_) {}
+        }
+      });
+
+      viewport.addEventListener("pointerup", (event) => {
+        if (!pointerDown) {
+          startAutoSlide();
+          return;
+        }
+
+        pointerDown = false;
+
+        const dx = event.clientX - pointerStartX;
+        const dy = event.clientY - pointerStartY;
+
+        if (
+          Math.abs(dx) >= 55 &&
+          Math.abs(dx) >= Math.abs(dy) * 1.15
+        ) {
+          if (dx < 0) move(1);
+          else move(-1);
+        }
+
+        startAutoSlide();
+      });
+
+      viewport.addEventListener("pointercancel", () => {
+        pointerDown = false;
+        startAutoSlide();
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopAutoSlide();
+        else startAutoSlide();
+      });
+
+      window.addEventListener("resize", () => {
+        window.clearTimeout(resizeTimer);
+
+        resizeTimer = window.setTimeout(() => {
+          setActiveClasses(position);
+          measure();
+        }, 90);
+      });
+
+      setActiveClasses(position);
+
+      requestAnimationFrame(() => {
         measure();
-      }, 80);
+        startAutoSlide();
+      });
     });
-
-    setActiveClasses(position);
-    requestAnimationFrame(measure);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initFeatureCarousel, { once: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFeatureCarousel, { once: true });
   } else {
     initFeatureCarousel();
   }
+})();
+
+
+//six questions sections
+// ============================================================
+// RVR INFO SECTIONS
+// Straight Answers accordion + Technical Data tabs + Book Trial.
+// Scoped to these components so it does not touch existing 3D controls.
+// ============================================================
+
+(function () {
+  "use strict";
+
+  function initStraightAnswers() {
+    document.querySelectorAll("[data-straight-answers]").forEach((root) => {
+      if (!(root instanceof HTMLElement) || root.dataset.ready === "true") return;
+      root.dataset.ready = "true";
+
+      const items = Array.from(root.querySelectorAll("[data-sa-item]"));
+
+      items.forEach((item) => {
+        const trigger = item.querySelector("[data-sa-trigger]");
+        const answer = item.querySelector("[data-sa-answer]");
+
+        if (!(trigger instanceof HTMLButtonElement) || !(answer instanceof HTMLElement)) return;
+
+        trigger.addEventListener("click", () => {
+          const willOpen = !item.classList.contains("is-open");
+
+          // Accordion behaviour: one answer open at a time.
+          items.forEach((other) => {
+            const otherTrigger = other.querySelector("[data-sa-trigger]");
+            const otherAnswer = other.querySelector("[data-sa-answer]");
+
+            other.classList.remove("is-open");
+
+            if (otherTrigger instanceof HTMLButtonElement) {
+              otherTrigger.setAttribute("aria-expanded", "false");
+            }
+
+            if (otherAnswer instanceof HTMLElement) {
+              otherAnswer.setAttribute("aria-hidden", "true");
+            }
+          });
+
+          if (willOpen) {
+            item.classList.add("is-open");
+            trigger.setAttribute("aria-expanded", "true");
+            answer.setAttribute("aria-hidden", "false");
+          }
+        });
+      });
+    });
+  }
+
+  function initTechnicalData() {
+    document.querySelectorAll("[data-technical-data]").forEach((root) => {
+      if (!(root instanceof HTMLElement) || root.dataset.ready === "true") return;
+      root.dataset.ready = "true";
+
+      const tabs = Array.from(root.querySelectorAll("[data-tech-tab]"));
+      const panels = Array.from(root.querySelectorAll("[data-tech-panel]"));
+
+      function activate(key, focusTab) {
+        tabs.forEach((tab) => {
+          const selected = tab.getAttribute("data-tech-tab") === key;
+          tab.setAttribute("aria-selected", selected ? "true" : "false");
+          tab.setAttribute("tabindex", selected ? "0" : "-1");
+
+          if (selected && focusTab && tab instanceof HTMLElement) {
+            tab.focus();
+          }
+        });
+
+        panels.forEach((panel) => {
+          const active = panel.getAttribute("data-tech-panel") === key;
+          panel.classList.toggle("is-active", active);
+          panel.setAttribute("aria-hidden", active ? "false" : "true");
+        });
+      }
+
+      tabs.forEach((tab, index) => {
+        if (!(tab instanceof HTMLButtonElement)) return;
+
+        tab.addEventListener("click", () => {
+          activate(tab.dataset.techTab || "", false);
+        });
+
+        tab.addEventListener("keydown", (event) => {
+          let nextIndex = index;
+
+          if (event.key === "ArrowRight") {
+            nextIndex = (index + 1) % tabs.length;
+          } else if (event.key === "ArrowLeft") {
+            nextIndex = (index - 1 + tabs.length) % tabs.length;
+          } else if (event.key === "Home") {
+            nextIndex = 0;
+          } else if (event.key === "End") {
+            nextIndex = tabs.length - 1;
+          } else {
+            return;
+          }
+
+          event.preventDefault();
+
+          const nextTab = tabs[nextIndex];
+          if (nextTab instanceof HTMLButtonElement) {
+            activate(nextTab.dataset.techTab || "", true);
+          }
+        });
+      });
+    });
+  }
+
+  function initBookTrial() {
+    document.querySelectorAll("[data-book-trial]").forEach((root) => {
+      if (!(root instanceof HTMLElement) || root.dataset.ready === "true") return;
+      root.dataset.ready = "true";
+
+      const form = root.querySelector("[data-trial-form]");
+      const emailButton = root.querySelector("[data-trial-email]");
+      const copyButton = root.querySelector("[data-trial-copy]");
+      const printButton = root.querySelector("[data-trial-print]");
+      const status = root.querySelector("[data-trial-status]");
+      const salesEmail = root.dataset.salesEmail || "sales@rvrmachinery.com";
+
+      if (!(form instanceof HTMLFormElement)) return;
+
+      function value(name) {
+        const field = form.elements.namedItem(name);
+        return field && "value" in field ? String(field.value).trim() : "";
+      }
+
+      function setStatus(message, isError) {
+        if (!(status instanceof HTMLElement)) return;
+        status.textContent = message;
+        status.style.color = isError ? "#ff8aac" : "#7fe3f2";
+      }
+
+      function validate() {
+        const nameField = form.elements.namedItem("name");
+        const emailField = form.elements.namedItem("email");
+
+        if (nameField instanceof HTMLInputElement && !nameField.value.trim()) {
+          nameField.focus();
+          setStatus("Please enter your name.", true);
+          return false;
+        }
+
+        if (emailField instanceof HTMLInputElement && !emailField.checkValidity()) {
+          emailField.focus();
+          setStatus("Please enter a valid email address.", true);
+          return false;
+        }
+
+        return true;
+      }
+
+      function buildSummary() {
+        const lines = [
+          "RVR RAMDUKES DTFS — FABRIC TRIAL ENQUIRY",
+          "========================================",
+          `Name      : ${value("name") || "-"}`,
+          `Mill      : ${value("company") || "-"}`,
+          `Email     : ${value("email") || "-"}`,
+          `Phone     : ${value("phone") || "-"}`,
+          `Fabric    : ${value("fabric") || "-"}`,
+          `Finish    : ${value("finish") || "-"}`,
+          "",
+          "NOTES",
+          value("message") || "-",
+          "",
+          `Page      : ${window.location.href}`,
+        ];
+
+        return lines.join("\n");
+      }
+
+      async function copySummary() {
+        if (!validate()) return;
+
+        const text = buildSummary();
+
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            textarea.remove();
+          }
+
+          setStatus("Enquiry copied — paste it into email or WhatsApp.", false);
+        } catch {
+          setStatus("Clipboard access was blocked. Please copy the form details manually.", true);
+        }
+      }
+
+      if (copyButton instanceof HTMLButtonElement) {
+        copyButton.addEventListener("click", copySummary);
+      }
+
+      if (emailButton instanceof HTMLButtonElement) {
+        emailButton.addEventListener("click", () => {
+          if (!validate()) return;
+
+          const company = value("company");
+          const subject = `DTFS fabric trial enquiry — ${company || "new enquiry"}`;
+
+          window.location.href =
+            `mailto:${salesEmail}` +
+            `?subject=${encodeURIComponent(subject)}` +
+            `&body=${encodeURIComponent(buildSummary())}`;
+        });
+      }
+
+      if (printButton instanceof HTMLButtonElement) {
+        printButton.addEventListener("click", () => window.print());
+      }
+    });
+
+    document.querySelectorAll("[data-footer-year]").forEach((year) => {
+      year.textContent = String(new Date().getFullYear());
+    });
+  }
+
+  function initRvrInfoSections() {
+    initStraightAnswers();
+    initTechnicalData();
+    initBookTrial();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initRvrInfoSections, { once: true });
+  } else {
+    initRvrInfoSections();
+  }
+})();

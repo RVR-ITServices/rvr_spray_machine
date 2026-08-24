@@ -1,0 +1,272 @@
+---
+const questions = [
+  {
+    question: 'The nozzles will block.',
+    answer: [
+      'This is the right question to ask about any spray system, and the answer is filtration plus flushing — not hope.',
+      'Two 430 strainers sit in the circuit ahead of the pump, and the liquor is filtered again before the manifolds. Because every position has its own valve, a partial blockage shows up as one narrow stripe rather than a ruined batch — and the controller can flag the position whose flow has drifted.',
+      'Each nozzle unclips from its own port. There is no header to strip down to reach one of them.',
+    ],
+    straight:
+      'Straight answer: it will block if you run unfiltered liquor or leave chemistry standing in the lines overnight. Filtration spec and an end-of-shift flush cycle are part of the commissioning, not optional extras.',
+  },
+  {
+    question: "Coverage won't be even.",
+    answer: [
+      'The geometry is fixed and measurable: 181.8 mm pitch, 245 mm standoff, giving an overlap factor of 1.72 between adjacent fans. Profile rails hold that standoff square across the width so it cannot wander.',
+      'On that geometry the modelled single-face variation is around 3% CV — the chart above lets you see what happens if you move the pitch or the standoff, and it goes striped quickly.',
+    ],
+    straight:
+      'Straight answer: a model is not a measurement. Ask for a CV figure measured on your fabric during the trial, and put the guaranteed number in the contract rather than taking a simulation on trust.',
+  },
+  {
+    question: 'Chemistry will cost more.',
+    answer: [
+      'At 25% pick-up instead of 65%, the liquor has to be more concentrated to land the same active add-on. Per metre of cloth, the chemistry cost is broadly unchanged — anyone claiming a large chemical saving from pick-up alone is confusing volume with active.',
+      'Where you do save is everything around the bath: no trough to dump at a shade change, no drag-out, no standing volume to dispose of, and less effluent to treat.',
+    ],
+    straight:
+      "Straight answer: buy this for gas and water, not for chemistry. If the chemistry saving matters to your case, it comes from fewer bath dumps — count those, don't assume a percentage.",
+  },
+  {
+    question: "It won't work on my fabric.",
+    answer: [
+      'Spray application is surface-biased. For softeners, water repellents, fire-retardant and anti-microbial topicals that is exactly what you want — the finish sits where it does its job instead of being carried into the core of the yarn.',
+      'Heavy, dense or highly absorbent constructions that need the chemistry driven right through the cross-section are a different case, and so is anything requiring true exhaust or full bath penetration.',
+    ],
+    straight:
+      'Straight answer: if the finish has to reach the middle of a heavy fabric, a padder is still the right tool. Send a roll and we will tell you which side of that line you are on.',
+  },
+  {
+    question: 'Will it slow my line down?',
+    answer: [
+      "No — the duty cycle rises with speed and the system has headroom above normal running. At a 30 g/m² add-on and 2.5 bar, twenty-four nozzles will hold the set point past 150 m/min; the constraint is the stenter's drying capacity, not the spray.",
+      'Where the ceiling bites is high add-on: at 120 g/m² the same configuration tops out near 40 m/min. The metering chart shows the limit for any combination you enter.',
+    ],
+    straight:
+      'Straight answer: check your heaviest recipe against the metering chart before ordering. If it runs out of duty, the fix is higher line pressure or a wider nozzle — decide that at quotation, not at commissioning.',
+  },
+  {
+    question: 'What if a valve fails mid-run?',
+    answer: [
+      'Each of the twenty-four positions is independently addressed, so a failure is localised to one 182 mm band rather than the whole width — and it is visible on the machine rather than hidden inside a single application element.',
+      'Because both banks are gated separately, a failure on one side can be run out to the end of the batch single-sided if the recipe allows it.',
+    ],
+    straight:
+      'Straight answer: agree the spares holding at order stage — solenoids, nozzle tips and seals on the shelf. A valve you have to wait for is a week of downtime; a valve in the drawer is twenty minutes.',
+  },
+];
+---
+
+<section class="sec straight-answers" id="doubts" data-straight-answers>
+  <div class="shead rv">
+    <div>
+      <p class="eyebrow">
+        <svg class="wv" viewBox="0 0 40 16" width="18" height="8" aria-hidden="true">
+          <path d="M0 12 H6 V4 H14 V12 H20 V4 H28 V12 H34 V4 H40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" />
+        </svg>
+        Straight answers
+      </p>
+      <h3 class="disp">The six things<br />every mill asks.</h3>
+    </div>
+    <p>
+      Including the ones where the honest answer is “not this machine”.
+      You will hear these in the first meeting — better they are answered here.
+    </p>
+  </div>
+
+  <div class="sa-grid rv">
+    {questions.map((item, index) => (
+      <article class:list={['sa-item', { 'is-open': index === 0 }]} data-sa-item>
+        <button
+          class="sa-question"
+          type="button"
+          data-sa-trigger
+          aria-expanded={index === 0 ? 'true' : 'false'}
+          aria-controls={`sa-answer-${index + 1}`}
+        >
+          <span class="sa-index">{String(index + 1).padStart(2, '0')}</span>
+          <q>{item.question}</q>
+          <span class="sa-plus" aria-hidden="true">+</span>
+        </button>
+
+        <div
+          class="sa-answer"
+          id={`sa-answer-${index + 1}`}
+          data-sa-answer
+          aria-hidden={index === 0 ? 'false' : 'true'}
+        >
+          <div class="sa-answer-inner">
+            {item.answer.map((paragraph) => <p>{paragraph}</p>)}
+            <p class="sa-straight">{item.straight}</p>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .straight-answers {
+    --sa-ease: cubic-bezier(.22,.61,.36,1);
+  }
+
+  .straight-answers .sa-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 8px;
+    align-items: start;
+  }
+
+  .straight-answers .sa-item {
+    overflow: hidden;
+    border: 1px solid var(--line, rgba(15,21,29,.12));
+    border-radius: var(--r, 12px);
+    background: var(--card, #fff);
+    box-shadow: 0 2px 10px rgba(15,21,29,.05);
+    transition:
+      border-color .3s var(--sa-ease),
+      box-shadow .3s var(--sa-ease),
+      transform .3s var(--sa-ease);
+  }
+
+  .straight-answers .sa-item.is-open {
+    border-color: rgba(220,30,107,.24);
+    box-shadow: 0 10px 28px rgba(15,21,29,.075);
+  }
+
+  .straight-answers .sa-question {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto;
+    align-items: start;
+    gap: .85rem;
+    padding: 1.2rem 1.35rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink, #0f151d);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .straight-answers .sa-index {
+    padding-top: .18rem;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .66rem;
+    letter-spacing: .12em;
+    color: var(--dim, #87939f);
+  }
+
+  .straight-answers .sa-question q {
+    quotes: none;
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    font-size: clamp(1.38rem, 2vw, 1.7rem);
+    font-weight: 800;
+    line-height: 1.05;
+  }
+
+  .straight-answers .sa-question q::before {
+    content: "“";
+    color: var(--chem, #dc1e6b);
+  }
+
+  .straight-answers .sa-question q::after {
+    content: "”";
+    color: var(--chem, #dc1e6b);
+  }
+
+  .straight-answers .sa-plus {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line2, rgba(15,21,29,.26));
+    border-radius: 50%;
+    color: var(--chem, #dc1e6b);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 16px;
+    line-height: 1;
+    transition: transform .38s var(--sa-ease), background .25s ease;
+  }
+
+  .straight-answers .sa-item.is-open .sa-plus {
+    transform: rotate(45deg);
+    background: rgba(220,30,107,.06);
+  }
+
+  .straight-answers .sa-answer {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows .48s var(--sa-ease),
+      opacity .34s ease;
+  }
+
+  .straight-answers .sa-item.is-open .sa-answer {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .straight-answers .sa-answer-inner {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 1.35rem;
+    color: var(--mid, #525e6b);
+    font-size: .92rem;
+  }
+
+  .straight-answers .sa-item.is-open .sa-answer-inner {
+    padding-bottom: 1.35rem;
+  }
+
+  .straight-answers .sa-answer p {
+    margin: 0 0 .8rem;
+  }
+
+  .straight-answers .sa-answer p:last-child {
+    margin-bottom: 0;
+  }
+
+  .straight-answers .sa-straight {
+    display: block;
+    margin-top: .8rem !important;
+    padding-left: .8rem;
+    border-left: 2px solid var(--air, #0c8ca0);
+    color: var(--air, #0c8ca0);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .72rem;
+    line-height: 1.65;
+  }
+
+  @media (max-width: 1080px) {
+    .straight-answers .sa-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .straight-answers .sa-question {
+      padding: 1rem;
+      gap: .65rem;
+    }
+
+    .straight-answers .sa-answer-inner {
+      padding-inline: 1rem;
+      font-size: .88rem;
+    }
+
+    .straight-answers .sa-item.is-open .sa-answer-inner {
+      padding-bottom: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .straight-answers .sa-item,
+    .straight-answers .sa-plus,
+    .straight-answers .sa-answer {
+      transition-duration: 1ms !important;
+    }
+  }
+</style>

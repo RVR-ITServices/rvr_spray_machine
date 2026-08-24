@@ -1,0 +1,558 @@
+---
+const contact = {
+  phoneDisplay: '+91 99433 19461',
+  phoneHref: '+919943319461',
+  email: 'sales@rvrmachinery.com',
+  location: 'Coimbatore, Tamil Nadu',
+};
+---
+
+<section class="sec book-trial" id="contact" data-book-trial data-sales-email={contact.email}>
+  <div class="shead rv">
+    <div>
+      <p class="eyebrow">
+        <svg class="wv" viewBox="0 0 40 16" width="18" height="8" aria-hidden="true">
+          <path d="M0 12 H6 V4 H14 V12 H20 V4 H28 V12 H34 V4 H40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" />
+        </svg>
+        Book a trial
+      </p>
+      <h3 class="disp">Bring a roll of your fabric.<br />We'll run it through.</h3>
+    </div>
+    <p>
+      Nothing on this page settles the question for your cloth.
+      A trial does, and it takes an afternoon.
+    </p>
+  </div>
+
+  <div class="bt-grid rv">
+    <div class="bt-trial">
+      <h4>What a trial involves</h4>
+      <ol>
+        <li><b>Send 20–30 m of your fabric</b> and the finish you currently apply, with its recipe and target add-on.</li>
+        <li><b>We run it on the machine</b> at your line speed, on the geometry shown on this page.</li>
+        <li><b>You get the cloth back</b> with the measured add-on, a uniformity figure across the width, and the duty cycle and pressure we used to get there.</li>
+        <li><b>You compare it</b> against the same fabric off your padder — hand, appearance, and the wet pick-up difference in black and white.</li>
+      </ol>
+
+      <p class="bt-honest">
+        If the answer is that a padder suits your fabric better, we will tell you that.
+        It is a shorter conversation than a bad installation.
+      </p>
+
+      <div class="bt-contact-cards">
+        <div class="bt-contact-card">
+          <span>Call</span>
+          <b><a href={`tel:${contact.phoneHref}`}>{contact.phoneDisplay}</a></b>
+        </div>
+        <div class="bt-contact-card">
+          <span>Email</span>
+          <b><a href={`mailto:${contact.email}`}>{contact.email}</a></b>
+        </div>
+        <div class="bt-contact-card">
+          <span>Works</span>
+          <b>{contact.location}</b>
+        </div>
+      </div>
+    </div>
+
+    <form class="bt-form" data-trial-form novalidate>
+      <div class="bt-row">
+        <label>
+          <span>Your name</span>
+          <input type="text" name="name" autocomplete="name" required placeholder="Your name" />
+        </label>
+        <label>
+          <span>Mill / company</span>
+          <input type="text" name="company" autocomplete="organization" placeholder="Mill / company" />
+        </label>
+      </div>
+
+      <div class="bt-row">
+        <label>
+          <span>Email</span>
+          <input type="email" name="email" autocomplete="email" required placeholder="Email" />
+        </label>
+        <label>
+          <span>Phone / WhatsApp</span>
+          <input type="tel" name="phone" autocomplete="tel" placeholder="Phone / WhatsApp" />
+        </label>
+      </div>
+
+      <div class="bt-row">
+        <label>
+          <span>Fabric & construction</span>
+          <input type="text" name="fabric" placeholder="Fabric & construction" />
+        </label>
+        <label>
+          <span>Finish to apply</span>
+          <input type="text" name="finish" placeholder="Finish to apply" />
+        </label>
+      </div>
+
+      <label>
+        <span>Anything else</span>
+        <textarea name="message" placeholder="Stenter make and width, current padder, target add-on…"></textarea>
+      </label>
+
+      <p class="bt-hint">
+        Email or copy creates a clean trial-enquiry summary from the fields above.
+        This standalone component does not depend on your 3D, payback, metering,
+        Ghost, Explode, Spray or Reset JavaScript.
+      </p>
+
+      <div class="bt-actions">
+        <button type="button" class="bt-btn is-primary" data-trial-email>Email this enquiry</button>
+        <button type="button" class="bt-btn" data-trial-copy>Copy to clipboard</button>
+        <button type="button" class="bt-btn" data-trial-print>Print</button>
+      </div>
+
+      <p class="bt-status" data-trial-status aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<footer class="rvr-footer">
+  <div class="rvr-foot-grid">
+    <div class="rvr-foot-brand">
+      <div class="rvr-foot-logo">
+        <img class="brand-logo" src="/assets/rvr-logo.png" alt="RVR logo" />
+        <span>RVR Machinery</span>
+      </div>
+
+      <p>
+        Textile finishing machinery built in Coimbatore.
+        The Ramdukes DTFS applies finish to moving cloth by digitally metered spray
+        instead of a padding bath.
+      </p>
+
+      <p class="rvr-foot-company">
+        RVR Machinery Manufacturers Pvt. Ltd.<br />
+        Coimbatore, Tamil Nadu, India
+      </p>
+    </div>
+
+    <div>
+      <h5>The machine</h5>
+      <ul>
+        <li><a href="#c-hero">3D walkthrough</a></li>
+        <li><a href="#how">How it sprays</a></li>
+        <li><a href="#array">Nozzle array</a></li>
+        <li><a href="#gallery">Photos & video</a></li>
+        <li><a href="#specs">Specification</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h5>The numbers</h5>
+      <ul>
+        <li><a href="#dose">Add-on control</a></li>
+        <li><a href="#uniform">Coverage uniformity</a></li>
+        <li><a href="#case">Against a padder</a></li>
+        <li><a href="#payback">Payback</a></li>
+        <li><a href="#tech">Technical data</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h5>Before you buy</h5>
+      <ul>
+        <li><a href="#doubts">Straight answers</a></li>
+        <li><a href="#applications">Where it's used</a></li>
+        <li><a href="#flow">Line integration</a></li>
+        <li><a href="#contact">Book a fabric trial</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rvr-foot-bar">
+    <span>© <span data-footer-year>2026</span> RVR Machinery Manufacturers Pvt. Ltd.</span>
+    <span>Ramdukes DTFS-2000</span>
+    <span>Geometry measured from CAD · performance figures modelled</span>
+    <nav>
+      <a href="#c-hero">Top</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .book-trial {
+    --bt-border: rgba(255,255,255,.14);
+    --bt-ease: cubic-bezier(.22,.61,.36,1);
+    background: var(--ink, #0f151d);
+    color: #eff2f6;
+    border: 0 !important;
+  }
+
+  .book-trial .eyebrow {
+    color: #ff6fa3;
+  }
+
+  .book-trial .shead h3 {
+    color: #fff;
+  }
+
+  .book-trial .shead > p {
+    color: #9fadba;
+  }
+
+  .book-trial .bt-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 2.2rem;
+    margin-top: 8px;
+  }
+
+  .book-trial .bt-trial {
+    padding: 1.6rem;
+    border: 1px solid var(--bt-border);
+    border-radius: var(--r, 12px);
+    background: rgba(255,255,255,.04);
+  }
+
+  .book-trial .bt-trial h4 {
+    margin: 0 0 .6rem;
+    color: #fff;
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    font-size: 1.7rem;
+    font-weight: 800;
+  }
+
+  .book-trial .bt-trial ol {
+    margin: .8rem 0 0;
+    padding-left: 1.1rem;
+    color: #b8c4d0;
+    font-size: .92rem;
+  }
+
+  .book-trial .bt-trial li {
+    margin-bottom: .5rem;
+  }
+
+  .book-trial .bt-trial li b {
+    color: #fff;
+  }
+
+  .book-trial .bt-honest {
+    margin: 1.2rem 0 0;
+    color: #9fadba;
+    font-size: .9rem;
+  }
+
+  .book-trial .bt-contact-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .book-trial .bt-contact-card {
+    min-width: 0;
+    padding: 1.15rem;
+    border: 1px solid var(--bt-border);
+    border-radius: var(--r, 12px);
+    background: rgba(255,255,255,.04);
+  }
+
+  .book-trial .bt-contact-card span {
+    display: block;
+    color: #7e8b99;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .66rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+
+  .book-trial .bt-contact-card b {
+    display: block;
+    margin-top: .35rem;
+    color: #fff;
+    font-size: .94rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .book-trial .bt-contact-card a {
+    color: #ff6fa3;
+  }
+
+  .book-trial .bt-form {
+    display: grid;
+    align-content: start;
+    gap: .72rem;
+  }
+
+  .book-trial .bt-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .72rem;
+  }
+
+  .book-trial .bt-form label > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .book-trial .bt-form input,
+  .book-trial .bt-form textarea {
+    width: 100%;
+    padding: .8rem .92rem;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 8px;
+    outline: 0;
+    background: rgba(255,255,255,.05);
+    color: #fff;
+    font: inherit;
+    transition:
+      border-color .22s ease,
+      background .22s ease,
+      box-shadow .22s ease;
+  }
+
+  .book-trial .bt-form input:focus,
+  .book-trial .bt-form textarea:focus {
+    border-color: rgba(255,111,163,.72);
+    background: rgba(255,255,255,.075);
+    box-shadow: 0 0 0 3px rgba(220,30,107,.12);
+  }
+
+  .book-trial .bt-form input::placeholder,
+  .book-trial .bt-form textarea::placeholder {
+    color: #7e8b99;
+  }
+
+  .book-trial .bt-form textarea {
+    min-height: 100px;
+    resize: vertical;
+  }
+
+  .book-trial .bt-hint {
+    margin: .1rem 0;
+    color: #7e8b99;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+    line-height: 1.6;
+  }
+
+  .book-trial .bt-actions {
+    display: flex;
+    gap: .6rem;
+    flex-wrap: wrap;
+    margin-top: .25rem;
+  }
+
+  .book-trial .bt-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 100px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    transition:
+      transform .22s var(--bt-ease),
+      border-color .22s ease,
+      filter .22s ease;
+  }
+
+  .book-trial .bt-btn:hover {
+    border-color: #fff;
+    transform: translateY(-1px);
+  }
+
+  .book-trial .bt-btn.is-primary {
+    border-color: var(--chem, #dc1e6b);
+    background: var(--chem, #dc1e6b);
+  }
+
+  .book-trial .bt-btn.is-primary:hover {
+    filter: brightness(1.08);
+  }
+
+  .book-trial .bt-status {
+    min-height: 1.2rem;
+    margin: 0;
+    color: #7fe3f2;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .72rem;
+  }
+
+  .rvr-footer {
+    padding: clamp(48px,7vw,80px) var(--gut, clamp(16px,3.6vw,60px)) 28px;
+    background: #080c12;
+    color: #8e9ba8;
+  }
+
+  .rvr-footer .rvr-foot-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 2rem;
+  }
+
+  .rvr-footer h5 {
+    margin: 0 0 1rem;
+    color: #5e6b79;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .66rem;
+    font-weight: 400;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+
+  .rvr-footer ul {
+    display: grid;
+    gap: .55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rvr-footer a {
+    color: #b8c4d0;
+    font-size: .88rem;
+    text-decoration: none;
+    transition: color .2s ease;
+  }
+
+  .rvr-footer a:hover {
+    color: #fff;
+  }
+
+  .rvr-footer .rvr-foot-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: .8rem;
+    color: #fff;
+    font-family: "Big Shoulders Display", Impact, sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+  }
+  .rvr-foot-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.rvr-foot-logo .brand-logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  display: block;
+}
+
+  .rvr-footer .rvr-foot-logo i {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    border-radius: 3px;
+    background: var(--chem, #dc1e6b);
+    box-shadow: inset 0 0 0 3px #fff, 0 0 0 1px var(--chem, #dc1e6b);
+  }
+
+  .rvr-footer .rvr-foot-brand > p {
+    max-width: 34ch;
+    margin: 0 0 1rem;
+    font-size: .88rem;
+    line-height: 1.7;
+  }
+
+  .rvr-footer .rvr-foot-company {
+    color: #5e6b79;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .74rem !important;
+  }
+
+  .rvr-footer .rvr-foot-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    margin-top: 2.6rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid rgba(255,255,255,.09);
+    color: #5e6b79;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: .7rem;
+  }
+
+  .rvr-footer .rvr-foot-bar nav {
+    display: flex;
+    gap: 1rem;
+    margin-left: auto;
+  }
+
+  @media (max-width: 1080px) {
+    .book-trial .bt-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .rvr-footer .rvr-foot-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .book-trial .bt-row,
+    .book-trial .bt-contact-cards,
+    .rvr-footer .rvr-foot-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .book-trial .bt-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .book-trial .bt-btn {
+      width: 100%;
+    }
+
+    .rvr-footer .rvr-foot-bar {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .rvr-footer .rvr-foot-bar nav {
+      margin-left: 0;
+    }
+  }
+
+  @media print {
+    .book-trial {
+      background: #fff !important;
+      color: #000 !important;
+    }
+
+    .book-trial .shead h3,
+    .book-trial .bt-trial h4,
+    .book-trial .bt-trial li b,
+    .book-trial .bt-contact-card b {
+      color: #000 !important;
+    }
+
+    .book-trial .bt-form,
+    .book-trial .bt-actions {
+      display: none !important;
+    }
+
+    .rvr-footer {
+      background: #fff !important;
+      color: #000 !important;
+    }
+  }
+</style>
