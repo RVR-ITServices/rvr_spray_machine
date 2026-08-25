@@ -4164,3 +4164,324 @@ main,
   }
 }
 
+/* ==========================================================================
+   FINAL MOBILE CINEMATIC CARD COMPACT OVERRIDE
+   --------------------------------------------------------------------------
+   Scope:
+   - ONLY tablet/mobile cinematic chapter cards and mobile touch scrolling.
+   - Desktop styling remains unchanged.
+   - No Astro markup changes required.
+   - No content is removed or hidden.
+   ========================================================================== */
+
+/* Tablet: make cinematic cards lighter and slightly smaller, while allowing
+   finger scrolling to stay with the page instead of an inner card scroller. */
+@media (max-width: 980px) {
+  html,
+  body {
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  main,
+  .hero,
+  .chapter,
+  .chapter[data-side="r"] {
+    touch-action: pan-y;
+  }
+
+  #stage,
+  #gl {
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+
+  #gl {
+    touch-action: pan-y;
+    will-change: auto;
+  }
+
+  .chapter .card {
+    /* Existing responsive card was too large and internally scrollable. */
+    width: min(82vw, 360px);
+    max-width: 360px;
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+    -webkit-overflow-scrolling: auto;
+    touch-action: pan-y;
+
+    padding: 15px 15px 16px;
+    border-radius: 10px;
+
+    /* Lighter rendering on mobile/tablet helps the fixed WebGL stage scroll. */
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 5px 18px rgba(15, 21, 29, 0.07);
+  }
+
+  .chapter .card::before {
+    top: 14px;
+    height: 27px;
+  }
+
+  .chapter .card .hd {
+    gap: 7px;
+    margin-bottom: 7px;
+  }
+
+  .chapter .card .hd .n {
+    font-size: 9px;
+    letter-spacing: 0.085em;
+  }
+
+  .chapter .card .hd .r {
+    font-size: 8.7px;
+  }
+
+  .chapter .card h2 {
+    font-size: clamp(27px, 5.4vw, 34px);
+    line-height: 0.94;
+  }
+
+  .chapter .card .es {
+    margin-top: 5px;
+    font-size: 8.5px;
+    line-height: 1.35;
+  }
+
+  .chapter .card p {
+    margin-top: 9px;
+    font-size: 11.7px;
+    line-height: 1.46;
+  }
+
+  .chapter .card .fx {
+    margin-top: 10px;
+  }
+
+  .chapter .card .fx li {
+    gap: 7px;
+    padding: 5px 0;
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  .chapter .card .fx li span {
+    letter-spacing: 0.015em;
+  }
+
+  /* Reduce paint/compositing work while the 3D model stays fixed behind
+     the scrolling content. */
+  .chapter .card,
+  .chapter .card.in {
+    transition:
+      opacity 0.42s var(--ez),
+      transform 0.42s var(--ez);
+  }
+
+  .pin .d::after {
+    animation: none;
+  }
+}
+
+/* Main phone layout. The whole card is intentionally compact enough that
+   all supplied chapter text and the four specification rows remain visible
+   without creating a second scroll area inside the card. */
+@media (max-width: 640px) {
+  .chapter,
+  .chapter[data-side="r"] {
+    /* Preserve current card position/flow; only give the model more room. */
+    padding-left: var(--gut);
+    padding-right: var(--gut);
+  }
+
+  .chapter .card {
+    width: min(80vw, 326px);
+    max-width: 326px;
+    max-height: none;
+    padding: 12px 12px 13px;
+    overflow: visible;
+  }
+
+  .chapter .card::before {
+    top: 11px;
+    width: 3px;
+    height: 24px;
+  }
+
+  .chapter .card .hd {
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .chapter .card .hd .n {
+    font-size: 8.1px;
+    letter-spacing: 0.075em;
+  }
+
+  .chapter .card .hd .r {
+    font-size: 7.9px;
+    letter-spacing: 0.035em;
+  }
+
+  .chapter .card h2 {
+    font-size: clamp(24px, 7.1vw, 29px);
+    line-height: 0.93;
+  }
+
+  .chapter .card .es {
+    margin-top: 4px;
+    font-size: 7.7px;
+    line-height: 1.28;
+  }
+
+  .chapter .card p {
+    margin-top: 7px;
+    font-size: 10.5px;
+    line-height: 1.42;
+  }
+
+  .chapter .card .fx {
+    margin-top: 8px;
+  }
+
+  .chapter .card .fx li {
+    gap: 6px;
+    padding: 4px 0;
+    font-size: 8.2px;
+    line-height: 1.22;
+  }
+
+  .chapter .card .fx li b {
+    max-width: 54%;
+  }
+
+  /* Smooth natural page/model scrolling:
+     do not let the cinematic information card become its own scroll panel. */
+  .chapter .card,
+  .chapter .card *,
+  #gl {
+    touch-action: pan-y;
+  }
+
+  /* Reduce expensive blur/shadow compositing around the WebGL canvas. */
+  .chapter .card,
+  .nav,
+  .nav.stuck,
+  .strip {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .chapter .card {
+    box-shadow: 0 4px 14px rgba(15, 21, 29, 0.065);
+  }
+
+  .ground::after {
+    opacity: 0.32;
+    background-size: 84px 84px;
+  }
+}
+
+/* Narrow phones such as 360–430 px wide. */
+@media (max-width: 430px) {
+  .chapter .card {
+    width: min(79vw, 300px);
+    max-width: 300px;
+    padding: 11px 11px 12px;
+  }
+
+  .chapter .card h2 {
+    font-size: clamp(22px, 7.2vw, 27px);
+  }
+
+  .chapter .card .hd .n {
+    font-size: 7.7px;
+  }
+
+  .chapter .card .hd .r {
+    font-size: 7.4px;
+  }
+
+  .chapter .card .es {
+    font-size: 7.2px;
+  }
+
+  .chapter .card p {
+    margin-top: 6px;
+    font-size: 9.8px;
+    line-height: 1.38;
+  }
+
+  .chapter .card .fx {
+    margin-top: 7px;
+  }
+
+  .chapter .card .fx li {
+    padding: 3.5px 0;
+    font-size: 7.7px;
+  }
+}
+
+/* Very narrow devices. */
+@media (max-width: 360px) {
+  .chapter .card {
+    width: min(82vw, 286px);
+    max-width: 286px;
+    padding: 10px;
+  }
+
+  .chapter .card h2 {
+    font-size: 22px;
+  }
+
+  .chapter .card p {
+    font-size: 9.4px;
+  }
+
+  .chapter .card .fx li {
+    font-size: 7.4px;
+  }
+}
+
+/* Short landscape phones/tablets: compact the same card rather than
+   creating an inner vertical scroll container. */
+@media (max-width: 980px) and (orientation: landscape) and (max-height: 620px) {
+  .chapter .card {
+    width: min(42vw, 330px);
+    max-width: 330px;
+    max-height: none;
+    overflow: visible;
+    padding: 11px 12px 12px;
+  }
+
+  .chapter .card h2 {
+    font-size: clamp(23px, 4vw, 29px);
+  }
+
+  .chapter .card p {
+    margin-top: 6px;
+    font-size: 9.8px;
+    line-height: 1.35;
+  }
+
+  .chapter .card .fx {
+    margin-top: 7px;
+  }
+
+  .chapter .card .fx li {
+    padding: 3px 0;
+    font-size: 7.7px;
+  }
+}
+
+/* Keep accessibility preference intact. */
+@media (prefers-reduced-motion: reduce) {
+  .chapter .card,
+  .chapter .card.in {
+    transition-duration: 1ms !important;
+  }
+}
+
