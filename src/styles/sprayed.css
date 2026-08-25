@@ -366,11 +366,14 @@ canvas {
 /* Book a trial */
 .nav .lk #contactss {
   border: 1px solid #f53086;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
   /* background: #fce4ec; */
   color: #f53086;
   padding: 4px 12px;
   border-radius: 20px;
   transition: all 0.25s ease;
+  cursor: pointer;
 }
 
 .nav .lk #contactss:hover {
