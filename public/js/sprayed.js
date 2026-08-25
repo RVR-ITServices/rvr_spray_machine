@@ -743,9 +743,128 @@ function up() { S.dragging = false; canvas.classList.remove("grab"); }
 canvas.addEventListener("mousedown", down);
 addEventListener("mousemove", move);
 addEventListener("mouseup", up);
-canvas.addEventListener("touchstart", down, { passive: true });
-canvas.addEventListener("touchmove", move, { passive: true });
-addEventListener("touchend", up);
+/* ------------------------------------------------------ touch input
+   One finger:
+     - vertical gesture = normal page scroll
+     - horizontal gesture = rotate the 3D model
+   Two fingers:
+     - pinch = zoom the 3D model
+   This keeps normal page scrolling smooth on phones/tablets. */
+var touchMode = "";
+var touchStartX = 0, touchStartY = 0;
+var pinchStartDist = 0, pinchStartDz = 0;
+
+function touchDistance(touches) {
+  if (!touches || touches.length < 2) return 0;
+  var dx = touches[0].clientX - touches[1].clientX;
+  var dy = touches[0].clientY - touches[1].clientY;
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+canvas.addEventListener("touchstart", function (e) {
+  moved = 0;
+
+  if (e.touches.length >= 2) {
+    touchMode = "pinch";
+    pinchStartDist = touchDistance(e.touches);
+    pinchStartDz = S.dz;
+    S.dragging = false;
+    canvas.classList.add("grab");
+    return;
+  }
+
+  if (e.touches.length === 1) {
+    touchMode = "pending";
+    touchStartX = px = e.touches[0].clientX;
+    touchStartY = py = e.touches[0].clientY;
+    S.dragging = false;
+  }
+}, { passive: true });
+
+canvas.addEventListener("touchmove", function (e) {
+  if (e.touches.length >= 2) {
+    if (touchMode !== "pinch") {
+      touchMode = "pinch";
+      pinchStartDist = touchDistance(e.touches);
+      pinchStartDz = S.dz;
+      S.dragging = false;
+    }
+
+    var dist = touchDistance(e.touches);
+    if (dist > 0 && pinchStartDist > 0) {
+      /* Fingers apart -> zoom in. Fingers together -> zoom out. */
+      S.dz = clamp(
+        pinchStartDz + (pinchStartDist - dist) * 0.018,
+        -7,
+        14
+      );
+      moved += Math.abs(dist - pinchStartDist);
+    }
+
+    e.preventDefault();
+    return;
+  }
+
+  if (e.touches.length !== 1) return;
+
+  var x = e.touches[0].clientX;
+  var y = e.touches[0].clientY;
+  var totalX = x - touchStartX;
+  var totalY = y - touchStartY;
+
+  if (touchMode === "pending") {
+    if (Math.abs(totalX) < 8 && Math.abs(totalY) < 8) return;
+
+    /* Vertical intention belongs to the web page. */
+    if (Math.abs(totalY) > Math.abs(totalX) * 1.12) {
+      touchMode = "scroll";
+      S.dragging = false;
+      return;
+    }
+
+    /* Horizontal intention rotates the model. */
+    touchMode = "rotate";
+    S.dragging = true;
+    px = x;
+    py = y;
+    canvas.classList.add("grab");
+    var h = $("#hint");
+    if (h) h.style.opacity = 0;
+    e.preventDefault();
+    return;
+  }
+
+  if (touchMode === "rotate") {
+    e.preventDefault();
+    S.drag += (x - px) * 0.0055;
+    S.tilt = clamp(S.tilt + (y - py) * 0.0026, -0.85, 0.85);
+    moved += Math.abs(x - px) + Math.abs(y - py);
+    px = x;
+    py = y;
+  }
+}, { passive: false });
+
+addEventListener("touchend", function (e) {
+  if (e.touches && e.touches.length >= 2) return;
+
+  if (e.touches && e.touches.length === 1) {
+    /* If one finger remains after a pinch, wait for a fresh gesture. */
+    touchMode = "pending";
+    touchStartX = px = e.touches[0].clientX;
+    touchStartY = py = e.touches[0].clientY;
+    S.dragging = false;
+    canvas.classList.remove("grab");
+    return;
+  }
+
+  touchMode = "";
+  up();
+}, { passive: true });
+
+addEventListener("touchcancel", function () {
+  touchMode = "";
+  up();
+}, { passive: true });
 canvas.addEventListener("wheel", function (e) {
   if (!e.ctrlKey && Math.abs(e.deltaY) > Math.abs(e.deltaX)) return;   // page scroll wins
   e.preventDefault(); S.dz = clamp(S.dz + e.deltaY * 0.01, -7, 14);
@@ -814,7 +933,8 @@ var last = performance.now(), running = true;
 var wp = new THREE.Vector3(), dirv = new THREE.Vector3(), axv = new THREE.Vector3();
 function resize() {
   var w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  var dprCap = innerWidth <= 640 ? 1.15 : innerWidth <= 980 ? 1.35 : innerWidth <= 1280 ? 1.6 : 2;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, dprCap));
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   sizeStrip(); measure(); sizeCharts();
@@ -854,7 +974,13 @@ function frame(now) {
                       cur.tgt.y + rad * Math.sin(elv),
                       cur.tgt.z + rad * Math.cos(elv) * Math.cos(azi));
   camera.lookAt(cur.tgt);
-  if (innerWidth > 980) camera.translateX(-cur.side * rad * 0.12);
+  if (innerWidth > 980) {
+    camera.translateX(-cur.side * rad * 0.12);
+  } else if (innerWidth <= 640) {
+    camera.translateY(rad * 0.13);
+  } else {
+    camera.translateY(rad * 0.075);
+  }
 
   /* explode — chapters drive it automatically, the HUD toggle overrides */
   var amt = Math.max(cur.exp, S.exp ? S.expAmt : 0);
@@ -922,15 +1048,31 @@ function updateReadouts() {
 
 /* ============================================================ CHARTS */
 function mk(id, h) { var cv = $(id); return { cv: cv, ctx: cv.getContext("2d"), h: h, w: 0, hh: 0 }; }
-var C1 = mk("#cvDose", .48), C2 = mk("#cvUni", .46), C3 = mk("#cvSave", .44);
+/* MeteringSection + UniformitySection are commented in index.astro.
+   Keep the original chart initialization here for easy restoration. */
+// var C1 = mk("#cvDose", .48), C2 = mk("#cvUni", .46), C3 = mk("#cvSave", .44);
+
+var C1 = null; // MeteringSection disabled/commented
+var C2 = null; // UniformitySection disabled/commented
+var C3 = mk("#cvSave", .44);
 function sizeOne(C) {
+  /* Metering / Uniformity canvases may intentionally be absent. */
+  if (!C || !C.cv || !C.ctx || !C.cv.parentNode) return;
   var r = C.cv.parentNode.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
   C.w = r.width; C.hh = Math.max(230, Math.min(500, r.width * C.h));
   C.cv.style.height = C.hh + "px";
   C.cv.width = C.w * dpr; C.cv.height = C.hh * dpr;
   C.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
+/* Original:
 function sizeCharts() { [C1, C2, C3].forEach(sizeOne); drawDose(); drawUni(); drawSave(); }
+*/
+function sizeCharts() {
+  /* MeteringSection commented:  sizeOne(C1); drawDose(); */
+  /* UniformitySection commented: sizeOne(C2); drawUni();  */
+  sizeOne(C3);
+  drawSave();
+}
 function axes(C, pad, xt, yt, xl, yl, xlab, ylab, ycol) {
   var c = C.ctx, w = C.w, h = C.hh;
   c.clearRect(0, 0, w, h);
@@ -1189,6 +1331,10 @@ bind("#gPad", "#gPadV", function (v) { G.pad = v; drawSave(); }, function (v) { 
 bind("#gSpr", "#gSprV", function (v) { G.spr = v; drawSave(); }, function (v) { return v + "%"; });
 
 (function () {
+  /* MeteringSection is commented in index.astro.
+     Leave the scrub code intact, but do not attach it while cvDose is absent. */
+  if (!C1 || !C1.cv) return;
+
   var dr = false;
   function scrub(e) {
     var r = C1.cv.getBoundingClientRect();
