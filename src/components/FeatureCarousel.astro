@@ -203,18 +203,33 @@ const trackSlides = [
 
 <style>
   /* ============================================================
-   RVR FEATURE CAROUSEL
+   RVR FEATURE CAROUSEL — FULLY RESPONSIVE
    Smooth physical horizontal slide animation.
-   Desktop/tablet = 2 visible cards.
-   Mobile = 1 visible card.
-   No vertical-scroll control is used.
+
+   Breakpoints (mobile-first fallbacks via clamp(), then overrides):
+     ≥ 1600px  large desktop     — 2 cards, wider gap, capped type
+     1041–1599 desktop / laptop  — 2 cards, side-by-side stat
+     901–1040  tablet landscape  — 2 cards, stacked stat, arrows tucked in
+     761–900   tablet portrait   — 2 cards, tighter type, arrows overlay
+     481–760   large phone       — 1 card
+     361–480   phone             — 1 card, compact
+     ≤ 360     small phone       — 1 card, minimum type
+     landscape phones (short viewport) — shorter image, tighter body
+
+   --feature-per-view is exposed so FeatureCarousel.js can read the
+   visible-card count instead of hard-coding a breakpoint:
+     parseInt(getComputedStyle(section).getPropertyValue('--feature-per-view'))
    ============================================================ */
 
 .feature-carousel-section {
-  --feature-gap: clamp(18px, 2.2vw, 34px);
-  --feature-radius: 22px;
+  --feature-gap: clamp(16px, 2.2vw, 34px);
+  --feature-radius: clamp(16px, 1.6vw, 22px);
   --feature-duration: 820ms;
   --feature-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --feature-per-view: 2;
+  --feature-arrow-size: clamp(44px, 5vw, 90px);
+  --feature-arrow-icon: clamp(38px, 4.4vw, 70px);
+  --feature-arrow-offset: -70px;
 
   position: relative;
   overflow: hidden;
@@ -223,20 +238,27 @@ const trackSlides = [
     linear-gradient(180deg, #f7f9fb 0%, var(--paper, #eff2f6) 100%);
 }
 
+.feature-carousel-section:focus-visible {
+  outline: 2px solid var(--chem, #dc1e6b);
+  outline-offset: -2px;
+}
+
+/* ---------------- HEAD ---------------- */
 .feature-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 32px;
-  margin-bottom: clamp(28px, 4vw, 52px);
+  gap: clamp(18px, 3vw, 32px);
+  margin-bottom: clamp(24px, 4vw, 52px);
 }
 
 .feature-head h3 {
   margin: 6px 0 0;
   font-family: "Big Shoulders Display", Impact, sans-serif;
   font-weight: 800;
-  font-size: clamp(42px, 5.4vw, 74px);
+  font-size: clamp(38px, 5.4vw, 74px);
   line-height: 0.93;
+  overflow-wrap: anywhere;
 }
 
 .feature-head h3 em {
@@ -248,9 +270,11 @@ const trackSlides = [
   max-width: 46ch;
   margin: 0;
   color: var(--mid, #525e6b);
-  font-size: 14.5px;
+  font-size: clamp(13px, 1.1vw, 14.5px);
+  line-height: 1.6;
 }
 
+/* ---------------- SHELL / TRACK ---------------- */
 .feature-shell {
   position: relative;
   isolation: isolate;
@@ -262,6 +286,7 @@ const trackSlides = [
   padding: 12px 2px 22px;
   touch-action: pan-y;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 .feature-track {
@@ -282,8 +307,13 @@ const trackSlides = [
   pointer-events: none;
 }
 
+/* ---------------- CARD ---------------- */
 .feature-card {
-  flex: 0 0 calc((100% - var(--feature-gap)) / 2);
+  flex: 0 0
+    calc(
+      (100% - (var(--feature-gap) * (var(--feature-per-view) - 1))) /
+        var(--feature-per-view)
+    );
   min-width: 0;
   opacity: 0.38;
   transform: scale(0.955);
@@ -314,6 +344,8 @@ const trackSlides = [
 
 .feature-frame {
   height: 100%;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid rgba(15, 21, 29, 0.105);
   border-radius: var(--feature-radius);
@@ -329,10 +361,12 @@ const trackSlides = [
   box-shadow: 0 22px 52px rgba(15, 21, 29, 0.09);
 }
 
+/* ---------------- IMAGE ---------------- */
 .feature-image-wrap {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  flex: 0 0 auto;
   background: #fff;
   border-bottom: 1px solid rgba(15, 21, 29, 0.085);
 }
@@ -376,41 +410,48 @@ const trackSlides = [
 .feature-number,
 .feature-category {
   position: absolute;
-  top: 16px;
+  top: clamp(10px, 1.4vw, 16px);
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
-  padding: 0 10px;
+  min-height: clamp(24px, 2.2vw, 28px);
+  max-width: calc(50% - 12px);
+  padding: 0 clamp(8px, 0.9vw, 10px);
   border: 1px solid rgba(15, 21, 29, 0.12);
   border-radius: 100px;
   background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  font-size: clamp(8px, 0.72vw, 9px);
   line-height: 1;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .feature-number {
-  left: 16px;
+  left: clamp(10px, 1.4vw, 16px);
   color: var(--chem, #dc1e6b);
 }
 
 .feature-category {
-  right: 16px;
+  right: clamp(10px, 1.4vw, 16px);
   color: var(--dim, #87939f);
 }
 
+/* ---------------- BODY ---------------- */
 .feature-body {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     "copy stat"
     "detail detail";
-  gap: 18px 24px;
-  padding: clamp(20px, 2.5vw, 30px);
+  gap: clamp(14px, 1.6vw, 18px) clamp(16px, 2vw, 24px);
+  padding: clamp(18px, 2.5vw, 30px);
 }
 
 .feature-copy {
@@ -422,16 +463,17 @@ const trackSlides = [
   margin: 0;
   color: var(--ink, #0f151d);
   font-family: "Big Shoulders Display", Impact, sans-serif;
-  font-size: clamp(29px, 2.7vw, 42px);
+  font-size: clamp(26px, 2.7vw, 42px);
   font-weight: 800;
   line-height: 0.98;
+  overflow-wrap: anywhere;
 }
 
 .feature-copy p {
   max-width: 58ch;
   margin: 12px 0 0;
   color: var(--mid, #525e6b);
-  font-size: 13.5px;
+  font-size: clamp(12.5px, 1vw, 13.5px);
   line-height: 1.62;
 }
 
@@ -449,17 +491,18 @@ const trackSlides = [
 .feature-stat strong {
   color: var(--chem, #dc1e6b);
   font-family: "Big Shoulders Display", Impact, sans-serif;
-  font-size: clamp(42px, 4.2vw, 64px);
+  font-size: clamp(38px, 4.2vw, 64px);
   font-weight: 800;
   line-height: 0.88;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .feature-stat span {
   margin-top: 8px;
   color: var(--dim, #87939f);
   font-family: "IBM Plex Mono", monospace;
-  font-size: 8.5px;
+  font-size: clamp(8px, 0.7vw, 8.5px);
   line-height: 1.35;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -482,11 +525,12 @@ const trackSlides = [
 
 .feature-detail {
   grid-area: detail;
+  margin-top: auto;
   padding-top: 13px;
   border-top: 1px solid rgba(15, 21, 29, 0.095);
   color: var(--air, #0c8ca0);
   font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
+  font-size: clamp(8px, 0.72vw, 9px);
   line-height: 1.5;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -497,8 +541,10 @@ const trackSlides = [
   position: absolute;
   z-index: 12;
   top: clamp(145px, 14vw, 255px);
-  width: clamp(70px, 5vw, 90px);
-  height: clamp(100px, 8vw, 140px);
+  width: var(--feature-arrow-size);
+  height: calc(var(--feature-arrow-size) * 1.55);
+  min-width: 44px;   /* touch target floor */
+  min-height: 44px;
   display: grid;
   place-items: center;
   padding: 0;
@@ -517,12 +563,18 @@ const trackSlides = [
   -webkit-tap-highlight-color: transparent;
 }
 
-.feature-prev { left: -70px; }
-.feature-next { right: -65px; }
+.feature-arrow:focus-visible {
+  outline: 2px solid var(--chem, #dc1e6b);
+  outline-offset: 2px;
+  border-radius: 8px !important;
+}
+
+.feature-prev { left: var(--feature-arrow-offset); }
+.feature-next { right: var(--feature-arrow-offset); }
 
 .feature-arrow svg {
-  width: 70px;
-  height: 70px;
+  width: var(--feature-arrow-icon);
+  height: var(--feature-arrow-icon);
   overflow: visible;
   fill: none;
   stroke: currentColor;
@@ -546,7 +598,7 @@ const trackSlides = [
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 18px;
+  margin-top: clamp(12px, 1.6vw, 18px);
 }
 
 .feature-progress {
@@ -586,15 +638,46 @@ const trackSlides = [
   transform: scaleY(2);
 }
 
-/* ---------------- RESPONSIVE ---------------- */
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+/* ---- Large desktop ≥ 1600 ---- */
+@media (min-width: 1600px) {
+  .feature-carousel-section {
+    --feature-gap: 36px;
+    --feature-radius: 24px;
+    --feature-arrow-offset: -84px;
+  }
+
+  .feature-copy p { font-size: 14px; }
+  .feature-intro { font-size: 15px; }
+}
+
+/* ---- Laptop / small desktop ≤ 1280 (arrows tuck in) ---- */
+@media (max-width: 1280px) {
+  .feature-carousel-section {
+    --feature-arrow-offset: -48px;
+  }
+}
+
+/* ---- Tablet landscape ≤ 1040 ---- */
 @media (max-width: 1040px) {
+  .feature-carousel-section {
+    --feature-arrow-offset: -28px;
+    --feature-arrow-size: 64px;
+    --feature-arrow-icon: 56px;
+  }
+
   .feature-head {
     align-items: flex-start;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }
 
   .feature-intro { max-width: 62ch; }
+
+  .feature-arrow { top: clamp(120px, 16vw, 210px); }
 
   .feature-body {
     grid-template-columns: 1fr;
@@ -612,16 +695,44 @@ const trackSlides = [
     align-items: baseline;
     gap: 12px;
   }
+
+  .feature-stat strong { font-size: clamp(36px, 4.6vw, 52px); }
 }
 
+/* ---- Tablet portrait 761–900 (still 2-up, arrows overlay cards) ---- */
+@media (max-width: 900px) {
+  .feature-carousel-section {
+    --feature-gap: 18px;
+    --feature-radius: 20px;
+    --feature-arrow-offset: -8px;
+    --feature-arrow-size: 56px;
+    --feature-arrow-icon: 48px;
+  }
+
+  .feature-copy h4 { font-size: clamp(24px, 3.4vw, 32px); }
+  .feature-copy p { font-size: 12.5px; }
+
+  .feature-arrow { top: clamp(105px, 18vw, 190px); }
+
+  .feature-progress {
+    grid-template-columns: 26px minmax(140px, 220px) 26px;
+  }
+}
+
+/* ---- Large phone ≤ 760 (switch to 1 card) ---- */
 @media (max-width: 760px) {
   .feature-carousel-section {
     --feature-gap: 16px;
     --feature-radius: 18px;
+    --feature-per-view: 1;
+    --feature-arrow-offset: 4px;
+    --feature-arrow-size: 52px;
+    --feature-arrow-icon: 44px;
   }
 
+  .feature-viewport { padding: 8px 0 18px; }
+
   .feature-card {
-    flex-basis: 100%;
     opacity: 1;
     transform: none;
   }
@@ -630,6 +741,7 @@ const trackSlides = [
   .feature-card.is-secondary {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 
   .feature-shell.is-moving .feature-card:not(.is-primary):not(.is-secondary) {
@@ -639,63 +751,72 @@ const trackSlides = [
 
   .feature-image-wrap { aspect-ratio: 16 / 10; }
 
-  .feature-number,
-  .feature-category {
-    top: 12px;
-    min-height: 26px;
-    font-size: 8px;
-  }
-
-  .feature-number { left: 12px; }
-  .feature-category { right: 12px; }
-
   .feature-body {
     padding: 20px;
     gap: 15px;
   }
 
   .feature-copy h4 { font-size: clamp(30px, 9vw, 42px); }
+  .feature-copy p { font-size: 13.5px; }
 
-  .feature-arrow {
-    top: clamp(110px, 24vw, 185px);
-    width: 52px;
-    height: 76px;
-  }
+  .feature-stat strong { font-size: clamp(40px, 12vw, 56px); }
 
-  .feature-prev { left: 4px; }
-  .feature-next { right: 4px; }
-
-  .feature-arrow svg {
-    width: 44px;
-    height: 44px;
-  }
+  .feature-arrow { top: clamp(110px, 24vw, 185px); }
 }
 
+/* ---- Phone ≤ 480 ---- */
 @media (max-width: 480px) {
-  .feature-head h3 { font-size: clamp(40px, 13vw, 54px); }
+  .feature-carousel-section {
+    --feature-gap: 14px;
+    --feature-radius: 16px;
+    --feature-arrow-offset: 1px;
+    --feature-arrow-size: 46px;
+    --feature-arrow-icon: 38px;
+  }
+
+  .feature-head { margin-bottom: 22px; }
+  .feature-head h3 { font-size: clamp(38px, 12vw, 54px); }
+  .feature-intro { font-size: 13px; }
+
   .feature-image-wrap { aspect-ratio: 4 / 3; }
 
+  .feature-number,
   .feature-category {
-    max-width: 55%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    top: 10px;
+    min-height: 24px;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+
+  .feature-number { left: 10px; }
+  .feature-category { right: 10px; max-width: 55%; }
+
+  .feature-body {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .feature-copy h4 { font-size: clamp(27px, 8.4vw, 36px); }
+  .feature-copy p {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .feature-stat { gap: 10px; }
+  .feature-stat strong { font-size: clamp(36px, 11vw, 48px); }
+
+  .feature-detail {
+    padding-top: 11px;
+    font-size: 8px;
+    line-height: 1.6;
   }
 
   .feature-arrow {
     top: clamp(105px, 36vw, 155px);
-    width: 46px;
-    height: 68px;
   }
 
-  .feature-prev { left: 1px; }
-  .feature-next { right: 1px; }
-
-  .feature-arrow svg {
-    width: 38px;
-    height: 38px;
-    stroke-width: 1.8;
-  }
+  .feature-arrow svg { stroke-width: 1.8; }
 
   .feature-progress {
     grid-template-columns: 24px minmax(120px, 1fr) 24px;
@@ -704,12 +825,71 @@ const trackSlides = [
   }
 }
 
+/* ---- Small phone ≤ 360 ---- */
+@media (max-width: 360px) {
+  .feature-carousel-section {
+    --feature-gap: 12px;
+    --feature-radius: 14px;
+    --feature-arrow-size: 44px;
+    --feature-arrow-icon: 34px;
+  }
+
+  .feature-head h3 { font-size: clamp(34px, 11.5vw, 44px); }
+
+  .feature-category { max-width: 48%; }
+
+  .feature-body { padding: 14px; }
+  .feature-copy h4 { font-size: clamp(24px, 8vw, 30px); }
+  .feature-copy p { font-size: 12.5px; }
+  .feature-stat strong { font-size: clamp(32px, 10.5vw, 42px); }
+
+  .feature-arrow { top: clamp(95px, 34vw, 135px); }
+
+  .feature-progress {
+    grid-template-columns: 22px minmax(100px, 1fr) 22px;
+    gap: 6px;
+  }
+}
+
+/* ---- Landscape phones (short viewport) ---- */
+@media (max-width: 960px) and (max-height: 520px) and (orientation: landscape) {
+  .feature-carousel-section { --feature-per-view: 2; }
+
+  .feature-head { margin-bottom: 16px; }
+  .feature-head h3 { font-size: clamp(30px, 6vw, 44px); }
+  .feature-intro { display: none; }
+
+  .feature-card,
+  .feature-card.is-primary,
+  .feature-card.is-secondary {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .feature-image-wrap { aspect-ratio: 21 / 9; }
+
+  .feature-body {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+
+  .feature-copy h4 { font-size: clamp(22px, 3.6vw, 28px); }
+  .feature-copy p { font-size: 12px; line-height: 1.5; }
+  .feature-stat strong { font-size: clamp(30px, 5vw, 40px); }
+
+  .feature-arrow { top: clamp(70px, 12vw, 110px); }
+}
+
+/* ---- Touch devices: no hover lift, keep static arrow colour ---- */
 @media (hover: none) and (pointer: coarse) {
   .feature-arrow:hover { color: #d1d1d3; }
   .feature-prev:hover,
   .feature-next:hover { transform: translateY(-50%); }
+  .feature-arrow:active { color: #919191; }
 }
 
+/* ---- Reduced motion ---- */
 @media (prefers-reduced-motion: reduce) {
   .feature-track,
   .feature-card,
@@ -722,4 +902,21 @@ const trackSlides = [
   }
 }
 
+/* ---- Print: flatten the carousel ---- */
+@media print {
+  .feature-viewport { overflow: visible; }
+  .feature-track {
+    flex-wrap: wrap;
+    transform: none !important;
+  }
+  .feature-card {
+    flex-basis: calc(50% - var(--feature-gap));
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    break-inside: avoid;
+  }
+  .feature-arrow,
+  .feature-controls { display: none; }
+}
 </style>
