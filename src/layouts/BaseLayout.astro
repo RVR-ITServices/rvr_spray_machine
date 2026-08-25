@@ -1,27 +1,179 @@
 ---
 import '../styles/sprayed.css';
+import { absoluteUrl, buildTitle, seoConfig } from '../config/seo';
 
 interface Props {
   title?: string;
   description?: string;
+  canonical?: string;
+  image?: string;
+  noindex?: boolean;
 }
 
 const {
-  title = 'RVR Spray Machine',
-  description = 'A 2450 stenter-mounted digital spray finishing system. 24 air-atomising nozzles, both fabric faces, PWM-metered add-on.'
+  title,
+  description = seoConfig.defaultDescription,
+  canonical,
+  image = seoConfig.openGraph.image,
+  noindex = false,
 } = Astro.props;
+
+const pageTitle = buildTitle(title);
+const canonicalUrl = canonical
+  ? absoluteUrl(canonical)
+  : new URL(Astro.url.pathname, `${seoConfig.siteUrl}/`).toString();
+const socialImage = absoluteUrl(image);
+const robotsContent = noindex
+  ? 'noindex, nofollow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': seoConfig.organization.id,
+  name: seoConfig.organization.name,
+  legalName: seoConfig.organization.legalName,
+  url: seoConfig.organization.url,
+  logo: {
+    '@type': 'ImageObject',
+    url: seoConfig.organization.logo,
+  },
+  email: seoConfig.organization.email,
+  telephone: seoConfig.organization.telephone,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: seoConfig.organization.addressLocality,
+    addressRegion: seoConfig.organization.addressRegion,
+    addressCountry: seoConfig.organization.addressCountry,
+  },
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'sales',
+    telephone: seoConfig.organization.telephone,
+    email: seoConfig.organization.email,
+  },
+};
+
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${seoConfig.siteUrl}/#website`,
+  url: `${seoConfig.siteUrl}/`,
+  name: seoConfig.siteName,
+  alternateName: [seoConfig.alternateProductName, 'Digital Textile Spray Finishing System'],
+  publisher: { '@id': seoConfig.organization.id },
+  inLanguage: 'en-IN',
+};
+
+const productSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  '@id': seoConfig.product.id,
+  name: seoConfig.product.name,
+  alternateName: seoConfig.product.alternateName,
+  model: seoConfig.product.model,
+  category: seoConfig.product.category,
+  description: seoConfig.defaultDescription,
+  url: seoConfig.product.url,
+  image: [seoConfig.product.image],
+  brand: {
+    '@type': 'Brand',
+    name: seoConfig.companyName,
+  },
+  manufacturer: { '@id': seoConfig.organization.id },
+  additionalProperty: [
+    {
+      '@type': 'PropertyValue',
+      name: 'Working width',
+      value: '2000 mm',
+    },
+    {
+      '@type': 'PropertyValue',
+      name: 'Digital nozzles',
+      value: '24',
+    },
+    {
+      '@type': 'PropertyValue',
+      name: 'Nozzle arrangement',
+      value: '12 + 12 dual-face',
+    },
+  ],
+};
+
+const webpageSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': `${canonicalUrl}#webpage`,
+  url: canonicalUrl,
+  name: pageTitle,
+  description,
+  isPartOf: { '@id': `${seoConfig.siteUrl}/#website` },
+  about: { '@id': seoConfig.product.id },
+  publisher: { '@id': seoConfig.organization.id },
+  primaryImageOfPage: {
+    '@type': 'ImageObject',
+    url: socialImage,
+  },
+  inLanguage: 'en-IN',
+};
+
+const structuredData = [
+  organizationSchema,
+  websiteSchema,
+  productSchema,
+  webpageSchema,
+];
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
+
+    <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="keywords" content={seoConfig.keywords.join(', ')} />
+    <meta name="robots" content={robotsContent} />
+    <meta name="googlebot" content={robotsContent} />
+    <meta name="author" content={seoConfig.companyName} />
+
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={seoConfig.openGraph.type} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={seoConfig.siteName} />
+    <meta property="og:locale" content={seoConfig.locale} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content={String(seoConfig.openGraph.imageWidth)} />
+    <meta property="og:image:height" content={String(seoConfig.openGraph.imageHeight)} />
+    <meta property="og:image:alt" content={seoConfig.openGraph.imageAlt} />
+
+    <meta name="twitter:card" content={seoConfig.twitter.card} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={seoConfig.openGraph.imageAlt} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
+
+    <!--
+      Google Search Console verification belongs here after Google gives you
+      the real token. Do not publish a made-up token.
+      Example only:
+      <meta name="google-site-verification" content="REAL_TOKEN_FROM_GOOGLE" />
+    -->
+
     <link rel="icon" type="image/png" href="/assets/rvr-logo.png" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <slot />
