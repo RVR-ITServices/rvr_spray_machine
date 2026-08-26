@@ -108,7 +108,7 @@ const webpageSchema = {
   name: pageTitle,
   description,
   isPartOf: { '@id': `${seoConfig.siteUrl}/#website` },
-  about: { '@id': seoConfig.product.id },
+  about: { '@id': seoConfig.organization.id },
   publisher: { '@id': seoConfig.organization.id },
   primaryImageOfPage: {
     '@type': 'ImageObject',
@@ -120,7 +120,6 @@ const webpageSchema = {
 const structuredData = [
   organizationSchema,
   websiteSchema,
-  productSchema,
   webpageSchema,
 ];
 ---
