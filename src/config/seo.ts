@@ -39,7 +39,7 @@ export const seoConfig = {
     name: 'RVR Machinery',
     legalName: 'RVR Machinery Manufacturers Pvt. Ltd.',
     url: 'https://rvrspraysystem.com/',
-    logo: 'https://rvrspraysystem.com/assets/rvr-logo.png',
+    logo: 'https://rvrspraysystem.com/assets/RVR.ico',
     email: 'sales@rvrmachinery.com',
     telephone: '+919943319461',
     addressLocality: 'Coimbatore',
