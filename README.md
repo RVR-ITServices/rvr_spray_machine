@@ -15,6 +15,22 @@ npm run dev
 - `public/models/Spray_Machin_Duct_Assembly.glb`
 - `public/models/Nozzle.glb`
 
+<!-- 
+ {
+    src: '/assets/image/spray2.png',
+    kicker: 'NOZZLE BANK',
+    title: 'Nozzle and manifold detail',
+    desc: 'Close-up of the spray hardware, manifold and nozzle positions used for controlled digital application.',
+    alt: 'Nozzle and manifold detail',
+  },
+  {
+    src: '/assets/image/spray3.png',
+    kicker: 'SPRAY ACTION',
+    title: 'Spray application on fabric',
+    desc: 'Application view showing the spray interaction with the fabric and the finishing zone around the nozzle array.',
+    alt: 'Spray application on fabric',
+  }, -->
+
 ## Logo
 
 The supplied RVR mark is used in the navbar and footer from `public/assets/rvr-logo.png`. The unmodified upload is retained as `public/assets/rvr-logo-original.png`.
